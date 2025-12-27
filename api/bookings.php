@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once 'email.php';
 
 $conn = getDBConnection();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -109,10 +110,17 @@ try {
 
             $conn->commit();
 
+            // Prepare email data
+            $emailData = prepareBookingEmail($conn, $eventId, $customer, $eventDate, $startSlot, $endSlot, $serviceIds, $notes);
+
+            // Send confirmation email
+            $emailSent = sendBookingConfirmation($emailData);
+
             sendJSON([
                 'success' => true,
                 'event_id' => $eventId,
-                'message' => 'Booking created successfully'
+                'message' => 'Booking created successfully',
+                'email_sent' => $emailSent
             ]);
         } catch (Exception $e) {
             $conn->rollBack();
@@ -144,5 +152,69 @@ try {
     }
 } catch(PDOException $e) {
     sendError('Database error: ' . $e->getMessage(), 500);
+}
+
+function prepareBookingEmail($conn, $eventId, $customer, $eventDate, $startSlot, $endSlot, $serviceIds, $notes) {
+    // Get service details
+    $services = [];
+    $total = 0;
+
+    // Extract service type from notes (first line is the dropdown selection)
+    $serviceTypeName = 'Etwas anderes';
+    if (!empty($notes)) {
+        $notesLines = explode("\n", $notes);
+        $serviceTypeName = $notesLines[0];
+    }
+
+    foreach ($serviceIds as $serviceId) {
+        $stmt = $conn->prepare("SELECT name, price FROM services WHERE id = :id");
+        $stmt->execute(['id' => $serviceId]);
+        $service = $stmt->fetch();
+
+        if ($service) {
+            // If service is "Etwas anderes" (ID 3), use the actual selection from dropdown
+            $serviceName = $service['name'];
+            if ($serviceId == 3) {
+                $serviceName = $serviceTypeName;
+            }
+
+            $services[] = [
+                'name' => $serviceName,
+                'price' => floatval($service['price'])
+            ];
+            $total += floatval($service['price']);
+        }
+    }
+
+    // Format date in German
+    $dateObj = new DateTime($eventDate);
+    $dayOfWeek = (int)$dateObj->format('w');
+    $month = (int)$dateObj->format('n');
+
+    $germanDays = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+    $germanMonths = ['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+    $formattedDate = $germanDays[$dayOfWeek] . ', ' . $dateObj->format('d') . '. ' . $germanMonths[$month] . ' ' . $dateObj->format('Y');
+
+    // Format time
+    $timeString = sprintf('%02d:00 - %02d:00', $startSlot, $endSlot);
+
+    // Extract only the additional notes (everything after first line)
+    $additionalNotes = '';
+    if (!empty($notes)) {
+        $notesLines = explode("\n", $notes);
+        array_shift($notesLines); // Remove first line (service type)
+        $additionalNotes = trim(implode("\n", $notesLines));
+    }
+
+    return [
+        'customer_email' => $customer['email'],
+        'customer_name' => $customer['first_name'] . ' ' . $customer['last_name'],
+        'date' => $formattedDate,
+        'time' => $timeString,
+        'services' => $services,
+        'total' => $total,
+        'notes' => $additionalNotes
+    ];
 }
 ?>

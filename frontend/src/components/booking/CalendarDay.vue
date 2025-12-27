@@ -61,16 +61,11 @@ const handleClick = () => {
 .calendar-day--empty {
   cursor: default;
   background: transparent;
+  visibility: hidden;
 }
 
 .calendar-day--free {
-  background: repeating-linear-gradient(
-    45deg,
-    #FFD700,
-    #FFD700 10px,
-    #FFED4E 10px,
-    #FFED4E 20px
-  );
+  background-color: #00219838;
   color: var(--color-text-title);
 }
 
@@ -79,7 +74,7 @@ const handleClick = () => {
 }
 
 .calendar-day--blocked {
-  background-color: #9E9E9E;
+  background-color: #767676;
   color: #FFFFFF;
   cursor: not-allowed;
 }

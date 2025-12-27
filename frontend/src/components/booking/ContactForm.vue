@@ -2,47 +2,42 @@
   <div class="contact-form">
     <h2 class="section-title">Kontakt</h2>
 
-    <AppInput
-      id="firstName"
-      label="Vorname"
-      v-model="formData.firstName"
-      required
-      placeholder="Ihr Vorname"
-    />
+    <div class="name-row">
+      <AppInput
+        id="firstName"
+        label="Vorname"
+        v-model="formData.firstName"
+        required
+        placeholder="Vorname"
+      />
 
-    <AppInput
-      id="lastName"
-      label="Nachname"
-      v-model="formData.lastName"
-      required
-      placeholder="Ihr Nachname"
-    />
+      <AppInput
+        id="lastName"
+        label="Nachname"
+        v-model="formData.lastName"
+        required
+        placeholder="Nachname"
+      />
+    </div>
 
-    <AppInput
-      id="email"
-      type="email"
-      label="Email"
-      v-model="formData.email"
-      required
-      placeholder="ihre.email@beispiel.com"
-    />
+    <div class="contact-row">
+      <AppInput
+        id="email"
+        type="email"
+        label="Email"
+        v-model="formData.email"
+        required
+        placeholder="Email"
+      />
 
-    <AppInput
-      id="phone"
-      type="tel"
-      label="Telefon"
-      v-model="formData.phone"
-      placeholder="+41 76 123 45 67"
-    />
-
-    <h2 class="section-title" style="margin-top: var(--spacing-xl)">Ich brauche...</h2>
-    <AppInput
-      id="notes"
-      type="textarea"
-      v-model="formData.notes"
-      placeholder="Optional: Beschreiben Sie kurz, was Sie benötigen"
-      :rows="4"
-    />
+      <AppInput
+        id="phone"
+        type="tel"
+        label="Telefon"
+        v-model="formData.phone"
+        placeholder="Telefon"
+      />
+    </div>
   </div>
 </template>
 
@@ -58,22 +53,47 @@ const props = defineProps({
       lastName: '',
       email: '',
       phone: '',
-      notes: ''
+      notes: '',
+      serviceType: 'Etwas anderes'
     })
   }
 })
 
 const emit = defineEmits(['update:modelValue'])
 
-const formData = reactive({ ...props.modelValue })
+const formData = reactive({
+  firstName: props.modelValue.firstName || '',
+  lastName: props.modelValue.lastName || '',
+  email: props.modelValue.email || '',
+  phone: props.modelValue.phone || ''
+})
 
 watch(formData, (newValue) => {
-  emit('update:modelValue', { ...newValue })
-})
+  // Only emit the contact fields, preserve notes and serviceType from the original
+  emit('update:modelValue', {
+    ...props.modelValue,
+    firstName: newValue.firstName,
+    lastName: newValue.lastName,
+    email: newValue.email,
+    phone: newValue.phone
+  })
+}, { deep: true })
 </script>
 
 <style scoped>
 .contact-form {
   margin-bottom: var(--spacing-xl);
+}
+
+.name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.contact-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-md);
 }
 </style>

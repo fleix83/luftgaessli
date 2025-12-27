@@ -14,11 +14,11 @@
     <div class="legend">
       <div class="legend-item">
         <div class="legend-color legend-color--free"></div>
-        <span>Freie Slots</span>
+        <span>Freie Termine</span>
       </div>
       <div class="legend-item">
         <div class="legend-color legend-color--blocked"></div>
-        <span>Keine Slots</span>
+        <span>belegt</span>
       </div>
     </div>
   </div>
@@ -109,16 +109,10 @@ onMounted(() => {
 }
 
 .legend-color--free {
-  background: repeating-linear-gradient(
-    45deg,
-    #FFD700,
-    #FFD700 6px,
-    #FFED4E 6px,
-    #FFED4E 12px
-  );
+  background-color: #fff34f;
 }
 
 .legend-color--blocked {
-  background-color: #9E9E9E;
+  background-color: #767676;
 }
 </style>

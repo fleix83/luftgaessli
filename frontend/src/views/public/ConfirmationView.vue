@@ -11,6 +11,7 @@
       v-if="confirmation"
       :confirmation="confirmation"
       :services="bookedServices"
+      :notes="customerNotes"
     />
 
     <div v-else class="error-message">
@@ -35,6 +36,7 @@ const bookingStore = useBookingStore()
 
 const confirmation = ref(null)
 const bookedServices = ref([])
+const customerNotes = ref('')
 
 onMounted(async () => {
   confirmation.value = bookingStore.bookingConfirmation
@@ -43,9 +45,18 @@ onMounted(async () => {
     return
   }
 
+  // Get serviceType and notes from customerData
+  const serviceTypeName = bookingStore.customerData.serviceType || 'Etwas anderes'
+  customerNotes.value = bookingStore.customerData.notes || ''
+
   try {
     const response = await servicesAPI.getAll()
-    const allServices = response.data
+    let allServices = response.data
+
+    // Add the dropdown selection as a service with the actual selected type name
+    if (confirmation.value.services.includes(3)) {
+      allServices.push({ id: 3, name: serviceTypeName, price: 30 })
+    }
 
     bookedServices.value = allServices.filter(service =>
       confirmation.value.services.includes(service.id)
@@ -53,9 +64,9 @@ onMounted(async () => {
   } catch (error) {
     console.error('Failed to load services:', error)
     bookedServices.value = [
-      { id: 1, name: 'Lebenslauf', price: 150 },
-      { id: 2, name: 'Bewerbungsschreiben', price: 150 },
-      { id: 3, name: 'Etwas anderes', price: 150 }
+      { id: 1, name: 'Lebenslauf', price: 30 },
+      { id: 2, name: 'Bewerbungsschreiben', price: 30 },
+      { id: 3, name: serviceTypeName, price: 30 }
     ].filter(service => confirmation.value.services.includes(service.id))
   }
 })

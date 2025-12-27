@@ -40,7 +40,8 @@ const formattedDate = computed(() => {
 })
 
 const slotsNeeded = computed(() => {
-  return bookingStore.selectedServices.length
+  // Add 1 for "Etwas anderes" service which is always included
+  return bookingStore.selectedServices.length + 1
 })
 
 const loadAvailableSlots = async () => {
@@ -62,6 +63,12 @@ const loadAvailableSlots = async () => {
 const handleSlotSelected = async (slot) => {
   bookingStore.setSelectedSlot(slot)
 
+  // Always include "Etwas anderes" service (ID: 3)
+  const serviceIds = [...bookingStore.selectedServices]
+  if (!serviceIds.includes(3)) {
+    serviceIds.push(3)
+  }
+
   const bookingData = {
     customer: {
       first_name: bookingStore.customerData.firstName,
@@ -72,7 +79,7 @@ const handleSlotSelected = async (slot) => {
     event_date: selectedDate.value,
     start_slot: slot.start_slot,
     end_slot: slot.end_slot,
-    service_ids: bookingStore.selectedServices,
+    service_ids: serviceIds,
     notes: bookingStore.customerData.notes
   }
 
@@ -84,7 +91,7 @@ const handleSlotSelected = async (slot) => {
         eventId: response.data.event_id,
         date: selectedDate.value,
         slot: slot,
-        services: bookingStore.selectedServices,
+        services: serviceIds,
         customer: bookingStore.customerData
       })
 

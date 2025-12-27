@@ -53,10 +53,24 @@ defineEmits(['update:modelValue'])
   background: #FFFFFF;
   cursor: pointer;
   flex-shrink: 0;
+  appearance: none;
+  position: relative;
 }
 
 .checkbox-input:checked {
-  background-color: var(--color-text-title);
+  background-color: #002198;
+  border-color: #002198;
+}
+
+.checkbox-input:checked::after {
+  content: '✓';
+  position: absolute;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .checkbox-label {

@@ -8,7 +8,8 @@ export const useBookingStore = defineStore('booking', () => {
     lastName: '',
     email: '',
     phone: '',
-    notes: ''
+    notes: '',
+    serviceType: 'Etwas anderes'
   })
   const selectedDate = ref(null)
   const selectedSlot = ref(null)
@@ -41,7 +42,8 @@ export const useBookingStore = defineStore('booking', () => {
       lastName: '',
       email: '',
       phone: '',
-      notes: ''
+      notes: '',
+      serviceType: 'Etwas anderes'
     }
     selectedDate.value = null
     selectedSlot.value = null
